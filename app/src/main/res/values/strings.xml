@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Dead Signal</string>
+    <string name="station_name">STATION 04 · MERIDIAN CENTRAL</string>
+    <string name="no_service">NO SERVICE</string>
+    <string name="tab_radio">RADIO</string>
+    <string name="tab_station">STATION</string>
+    <string name="tab_log">LOG</string>
+</resources>

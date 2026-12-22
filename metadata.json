@@ -1,0 +1,6 @@
+{
+  "name": "Dead Signal",
+  "description": "Offline underground emergency radio survival thriller set in an abandoned metro station with 3% phone battery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
