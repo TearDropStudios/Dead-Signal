@@ -69,9 +69,6 @@ git clone https://github.com/TearDropStudios/Dead-Signal
 cd <put your destination folder here big dawg>
 ./gradlew assembleDebug
 ```
-
-The project also includes a GitHub Actions workflow (`.github/workflows/build-apk.yml`) that builds `DeadSignal.apk` automatically and publishes it to **Releases** on every push to `main` or `master`.
-
 ---
 
 ## Privacy & Offline Play
