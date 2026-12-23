@@ -104,7 +104,9 @@ fun DeadSignalApp(viewModel: GameViewModel) {
                 TitleScreen(
                     unlockedEndingsCount = state.unlockedEndings.size,
                     bestBatteryLeft = state.bestBatteryLeft,
-                    onStartGame = viewModel::startNewGame
+                    freeRoamUnlocked = state.freeRoamUnlocked,
+                    onStartGame = viewModel::startNewGame,
+                    onStartFreeRoam = viewModel::startFreeRoam
                 )
             }
 
@@ -169,7 +171,7 @@ fun DeadSignalApp(viewModel: GameViewModel) {
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight()
-                                        .widthIn(max = 780.dp)
+                                        .widthIn(max = 1120.dp)
                                         .align(Alignment.Top)
                                 ) {
                                     HardwareHud(
@@ -254,7 +256,9 @@ private fun ActiveGameTabContent(
                 state = state,
                 onTravel = viewModel::travelToSector,
                 onAction = viewModel::performSectorAction,
+                onUseItem = viewModel::useItem,
                 onToggleBreaker = viewModel::toggleBreaker,
+                onForceOverload = viewModel::forceBreakerOverload,
                 onGateDigit = viewModel::appendGateDigit,
                 onGateClear = viewModel::clearGateDigit,
                 onGateSubmit = viewModel::submitGateCode
@@ -263,6 +267,7 @@ private fun ActiveGameTabContent(
             GameTab.LOG -> LogScreen(
                 state = state,
                 onQuickTune = viewModel::quickTuneToChannel,
+                onUseItem = viewModel::useItem,
                 onToggleAudio = viewModel::toggleAudioEnabled,
                 onToggleHaptics = viewModel::toggleHapticsEnabled,
                 onRestartGame = viewModel::startNewGame

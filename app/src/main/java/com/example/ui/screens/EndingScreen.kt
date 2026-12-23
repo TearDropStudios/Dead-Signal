@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,14 +13,18 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -37,6 +42,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.EndingType
@@ -51,14 +57,19 @@ fun EndingScreen(
     modifier: Modifier = Modifier
 ) {
     val bgArt = when (ending) {
-        EndingType.SURFACE_DAWN -> R.drawable.img_metro_hatch
-        EndingType.GHOST_FREQUENCY -> R.drawable.img_metro_substation
+        EndingType.SURFACE_DAWN, EndingType.STREET_GRATE_RESCUE, EndingType.VENTILATION_RUN -> R.drawable.img_metro_hatch
+        EndingType.GHOST_FREQUENCY, EndingType.BLACKOUT_OVERLOAD, EndingType.LONE_ARCHIVIST -> R.drawable.img_metro_substation
         else -> R.drawable.img_metro_platform
     }
     val accent = if (ending.isVictory) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error
     val bg = MaterialTheme.colorScheme.background
+    val allUnlocked = state.freeRoamUnlocked
 
-    Box(modifier = modifier.fillMaxSize().background(bg)) {
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(bg)
+    ) {
         Image(
             painter = painterResource(id = bgArt),
             contentDescription = ending.title,
@@ -83,7 +94,9 @@ fun EndingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(24.dp)
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(22.dp)
                 .widthIn(max = 560.dp)
                 .align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -102,9 +115,11 @@ fun EndingScreen(
                 )
             }
 
+            Spacer(modifier = Modifier.height(16.dp))
+
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
                     text = ending.title,
@@ -115,7 +130,8 @@ fun EndingScreen(
                 Text(
                     text = ending.subtitle.uppercase(),
                     style = MaterialTheme.typography.labelLarge,
-                    color = accent
+                    color = accent,
+                    textAlign = TextAlign.Center
                 )
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.9f),
@@ -131,13 +147,39 @@ fun EndingScreen(
                     )
                 }
 
-                // Telemetry summary row
+                if (allUnlocked) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(8.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Explore,
+                                contentDescription = "Free Roam unlocked",
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = "ALL 12 ENDINGS COMPLETE · FREE ROAM UNLOCKED",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                                maxLines = 2
+                            )
+                        }
+                    }
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     StatTile("BATTERY", "%.2f%%".format(state.batteryPercent), accent, Modifier.weight(1f))
-                    StatTile("CLUES", "${state.unlockedClueIds.size}/6", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                    StatTile("HUNGER", "${state.hungerPercent.toInt()}%", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
                     StatTile(
                         "ENDINGS",
                         "${state.unlockedEndings.size}/${EndingType.entries.size}",
@@ -147,6 +189,8 @@ fun EndingScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(18.dp))
+
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -155,7 +199,7 @@ fun EndingScreen(
                     onClick = onPlayAgain,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .height(54.dp)
                         .testTag("ending_play_again"),
                     shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -169,22 +213,29 @@ fun EndingScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("TRY ANOTHER SIGNAL", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "TRY ANOTHER SIGNAL",
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
 
                 OutlinedButton(
                     onClick = onBackToTitle,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .height(48.dp)
                         .testTag("ending_title_button"),
                     shape = RoundedCornerShape(8.dp),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Text(
-                        text = "RETURN TO STATION TITLE",
+                        text = if (allUnlocked) "TITLE MENU · ENTER FREE ROAM" else "RETURN TO STATION TITLE",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -212,12 +263,14 @@ private fun StatTile(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
-                color = accent
+                color = accent,
+                maxLines = 1
             )
         }
     }

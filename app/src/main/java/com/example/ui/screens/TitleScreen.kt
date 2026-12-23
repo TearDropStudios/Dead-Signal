@@ -12,6 +12,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,15 +20,20 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryAlert
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.SignalCellularOff
 import androidx.compose.material3.Button
@@ -51,6 +57,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -62,7 +69,9 @@ import kotlin.math.sin
 fun TitleScreen(
     unlockedEndingsCount: Int,
     bestBatteryLeft: Float,
+    freeRoamUnlocked: Boolean,
     onStartGame: () -> Unit,
+    onStartFreeRoam: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val transition = rememberInfiniteTransition(label = "title_ambience")
@@ -81,9 +90,16 @@ fun TitleScreen(
 
     val amber = MaterialTheme.colorScheme.primary
     val bg = MaterialTheme.colorScheme.background
+    val totalEndings = EndingType.entries.size
 
-    Box(modifier = modifier.fillMaxSize().background(bg)) {
-        // Full-bleed abandoned metro platform artwork
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(bg)
+    ) {
+        val isCompactHeight = maxHeight < 680.dp
+        val isNarrowWidth = maxWidth < 360.dp
+
         Image(
             painter = painterResource(id = R.drawable.img_metro_platform),
             contentDescription = "Abandoned underground metro station platform",
@@ -93,26 +109,26 @@ fun TitleScreen(
                 .alpha(0.68f)
         )
 
-        // Atmospheric vertical gradient vignette for razor-sharp readability
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.0f to bg.copy(alpha = 0.82f),
-                        0.42f to bg.copy(alpha = 0.35f),
-                        0.72f to bg.copy(alpha = 0.82f),
+                        0.0f to bg.copy(alpha = 0.84f),
+                        0.42f to bg.copy(alpha = 0.36f),
+                        0.72f to bg.copy(alpha = 0.84f),
                         1.0f to bg.copy(alpha = 0.96f)
                     )
                 )
         )
 
-        // Main safe-area content
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 24.dp, vertical = 20.dp)
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(horizontal = if (isNarrowWidth) 16.dp else 24.dp, vertical = 18.dp)
                 .widthIn(max = 560.dp)
                 .align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -125,9 +141,9 @@ fun TitleScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -142,24 +158,18 @@ fun TitleScreen(
                         Text(
                             text = "NO SERVICE",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.error,
+                            maxLines = 1
                         )
                     }
-                    Text(
-                        text = "|",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
+                    Text("|", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outlineVariant)
                     Text(
                         text = "04:12 AM",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
                     )
-                    Text(
-                        text = "|",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
+                    Text("|", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outlineVariant)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -175,39 +185,48 @@ fun TitleScreen(
                         Text(
                             text = "3%",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.error,
+                            maxLines = 1
                         )
                     }
                 }
             }
 
-            // Center title emblem & live dead-line waveform
+            Spacer(modifier = Modifier.height(if (isCompactHeight) 16.dp else 28.dp))
+
+            // Title emblem & live baseline waveform
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(if (isCompactHeight) 8.dp else 12.dp)
             ) {
                 Text(
                     text = "STATION 04 · MERIDIAN CENTRAL",
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
                 )
 
                 Text(
                     text = "DEAD\nSIGNAL",
                     style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 54.sp,
-                        lineHeight = 52.sp,
-                        letterSpacing = 6.sp
+                        fontSize = when {
+                            isCompactHeight || isNarrowWidth -> 42.sp
+                            else -> 54.sp
+                        },
+                        lineHeight = when {
+                            isCompactHeight || isNarrowWidth -> 40.sp
+                            else -> 52.sp
+                        },
+                        letterSpacing = 5.sp
                     ),
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center
                 )
 
-                // Live baseline heartbeat pulse
                 Canvas(
                     modifier = Modifier
                         .fillMaxWidth(0.78f)
-                        .height(42.dp)
+                        .height(if (isCompactHeight) 32.dp else 42.dp)
                 ) {
                     val w = size.width
                     val h = size.height
@@ -245,21 +264,23 @@ fun TitleScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 8.dp)
+                    modifier = Modifier.padding(horizontal = 6.dp)
                 )
             }
 
-            // Bottom primary CTA & endings meta badge
+            Spacer(modifier = Modifier.height(if (isCompactHeight) 18.dp else 28.dp))
+
+            // Primary actions + dedicated Free Roam card + endings counter
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Button(
                     onClick = onStartGame,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(58.dp)
+                        .height(56.dp)
                         .testTag("start_game_button"),
                     shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -275,8 +296,91 @@ fun TitleScreen(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "INITIALIZE MK-IV RADIO",
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                }
+
+                // Separate clickable Free Roam button with bespoke Free Roam artwork
+                Surface(
+                    onClick = onStartFreeRoam,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp)
+                        .testTag("free_roam_button"),
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(
+                        1.dp,
+                        if (freeRoamUnlocked) MaterialTheme.colorScheme.secondary
+                        else MaterialTheme.colorScheme.outline
+                    )
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Image(
+                            painter = painterResource(id = R.drawable.img_metro_freeroam),
+                            contentDescription = "Free Roam underground junction",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .alpha(if (freeRoamUnlocked) 0.52f else 0.16f)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(
+                                            bg.copy(alpha = 0.85f),
+                                            bg.copy(alpha = if (freeRoamUnlocked) 0.35f else 0.78f)
+                                        )
+                                    )
+                                )
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (freeRoamUnlocked) Icons.Filled.Explore else Icons.Filled.Lock,
+                                    contentDescription = if (freeRoamUnlocked) "Enter Free Roam" else "Free Roam locked",
+                                    tint = if (freeRoamUnlocked) MaterialTheme.colorScheme.secondary
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Column {
+                                    Text(
+                                        text = "FREE ROAM",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = if (freeRoamUnlocked) MaterialTheme.colorScheme.secondary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = if (freeRoamUnlocked) "Explore Station 04 without limits"
+                                        else "Unlock by completing all $totalEndings endings",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "$unlockedEndingsCount/$totalEndings",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (freeRoamUnlocked) MaterialTheme.colorScheme.secondary
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
 
                 Surface(
@@ -285,12 +389,12 @@ fun TitleScreen(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
                         horizontalArrangement = Arrangement.spacedBy(20.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "ENDINGS $unlockedEndingsCount/${EndingType.entries.size}",
+                            text = "ENDINGS $unlockedEndingsCount/$totalEndings",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

@@ -100,9 +100,11 @@ fun AnalogTuningDial(
                     }
                 }
                 Text(
-                    text = "DRAG DIAL · ${band.minFreq}–${band.maxFreq}",
+                    text = "DRAG · ${band.minFreq}–${band.maxFreq}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
 
