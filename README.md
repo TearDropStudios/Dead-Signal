@@ -65,8 +65,8 @@ Every decision—when to speak, when to crank the dynamo, when to flash your tor
 ### Building from Source
 
 ```bash
-git clone <your-repo-url>
-cd <repo-folder>
+git clone https://github.com/TearDropStudios/Dead-Signal
+cd <put your destination folder here big dawg>
 ./gradlew assembleDebug
 ```
 
